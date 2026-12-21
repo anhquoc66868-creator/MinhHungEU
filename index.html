@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MinhHungED - Phòng Thi Trực Tuyến</title>
+<title>MinhHungED - Thi thử Toán</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script>
@@ -17,210 +20,231 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
-        primary: '#2563eb',
-        secondary: '#1e40af',
+        primary: '#3D2BFF',
+        secondary: '#2412C9',
+        ink: '#120E33',
+        paper: '#FFF4E4',
+        hot: '#FF2E7E',
+        sun: '#FFC21A',
+        lime: '#B8F53B',
+        aqua: '#2DE2D0'
+      },
+      fontFamily: {
+        display: ['Unbounded', 'sans-serif'],
+        body: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif']
       }
     }
   }
 };
 </script>
+<style>
+  .bubble-bg {
+    background-color: #3D2BFF;
+    background-image: radial-gradient(rgba(255, 255, 255, .16) 2px, transparent 2.5px);
+    background-size: 22px 22px;
+  }
+  .bubble-hot {
+    background-color: #FF2E7E;
+    background-image: radial-gradient(rgba(255, 255, 255, .2) 2px, transparent 2.5px);
+    background-size: 22px 22px;
+  }
+  .paper-bg {
+    background-color: #FFF4E4;
+    background-image: radial-gradient(rgba(18, 14, 51, .09) 1.5px, transparent 2px);
+    background-size: 20px 20px;
+  }
+  .pop { animation: pop .7s cubic-bezier(.2, .9, .3, 1.25) both; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(14px) rotate(-1.5deg); }
+    to   { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+  input[type="radio"] { width: 1.1rem; height: 1.1rem; }
+</style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans">
+<body class="paper-bg font-body text-ink min-h-screen">
 
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-800 p-4">
-    <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md space-y-6">
-      <div class="text-center space-y-2">
-        <div class="inline-block bg-blue-100 text-primary p-3 rounded-full text-2xl mb-2">
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center bubble-bg p-4 sm:p-6">
+    <div class="pop bg-paper p-7 sm:p-9 rounded-[2rem] border-4 border-ink shadow-[12px_12px_0_#FF2E7E] w-full max-w-md space-y-6">
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-sun border-2 border-ink text-2xl shadow-[4px_4px_0_#120E33]">
           <i class="fa-solid fa-graduation-cap"></i>
         </div>
-        <h1 class="text-2xl font-extrabold text-gray-800">MinhHungED</h1>
-        <p class="text-gray-500 text-sm">Hệ thống thi thử - Đề HN 1205</p>
+        <h1 class="font-display text-3xl font-black tracking-tight">MinhHungED</h1>
+        <p class="text-sm font-bold text-ink/75">Phòng thi thử Toán</p>
       </div>
 
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Họ và tên thí sinh</label>
-          <input type="text" id="input-username" value="Quân Anh" class="w-full border px-4 py-2.5 rounded-xl focus:ring-2 focus:ring-primary focus:outline-none">
+          <label class="block text-sm font-bold text-ink mb-1.5">Họ và tên thí sinh</label>
+          <input type="text" id="input-username" value="Quân Anh" class="w-full border-2 border-ink bg-white px-4 py-3 rounded-2xl focus:ring-4 focus:ring-sun focus:outline-none font-semibold">
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Mã định danh / SĐT</label>
-          <input type="text" id="input-userid" value="202701" class="w-full border px-4 py-2.5 rounded-xl focus:ring-2 focus:ring-primary focus:outline-none">
+          <label class="block text-sm font-bold text-ink mb-1.5">Mã định danh / SĐT</label>
+          <input type="text" id="input-userid" value="202701" class="w-full border-2 border-ink bg-white px-4 py-3 rounded-2xl focus:ring-4 focus:ring-sun focus:outline-none font-semibold">
         </div>
-        <button onclick="handleLogin()" class="w-full bg-primary hover:bg-secondary text-white py-3 rounded-xl font-bold transition shadow-lg cursor-pointer">
+        <button onclick="handleLogin()" class="w-full bg-primary hover:bg-secondary text-white py-3.5 rounded-2xl font-black shadow-[5px_5px_0_#120E33] hover:translate-y-0.5 hover:shadow-[3px_3px_0_#120E33] transition cursor-pointer">
           <i class="fa-solid fa-right-to-bracket mr-2"></i>Vào Phòng Thi
         </button>
       </div>
-      <div class="text-center text-xs text-gray-400">
-        Đã tích hợp đầy đủ <strong>Mã đề 1205 (Sở GD&ĐT Hà Nội)</strong> + 8 hình vẽ SVG + chấm điểm tự động chuẩn Bộ GD&ĐT.
-      </div>
+
+      <p class="text-center text-xs font-semibold text-ink/65">
+        Đề cuối học kì 1 Sở Hà Nội (mã 1205) • Đề mã 2008 • chấm điểm tự động theo thang điểm Bộ GD&amp;ĐT
+      </p>
     </div>
   </div>
 
   <!-- ỨNG DỤNG CHÍNH -->
   <div id="main-app" class="hidden min-h-screen flex flex-col">
-    <header class="bg-primary text-white shadow-md sticky top-0 z-50">
+    <header class="bg-ink text-white border-b-4 border-hot sticky top-0 z-50">
       <div class="container mx-auto px-4 py-3 flex justify-between items-center gap-2 flex-wrap">
-        <div class="flex items-center space-x-3 cursor-pointer" onclick="backToDashboard()">
-          <i class="fa-solid fa-graduation-cap text-2xl"></i>
-          <h1 class="text-xl font-bold">MinhHungED</h1>
+        <div class="flex items-center gap-3 cursor-pointer" onclick="backToDashboard()">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-sun text-ink border-2 border-white">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </span>
+          <h1 class="font-display text-lg font-black tracking-tight">MinhHungED</h1>
         </div>
 
-        <div id="timer-box" class="hidden items-center bg-blue-700 px-4 py-1.5 rounded-lg text-lg font-mono font-bold shadow-inner">
-          <i class="fa-regular fa-clock mr-2"></i><span id="time-left">90:00</span>
+        <div id="timer-box" class="hidden items-center gap-2 bg-lime text-ink px-4 py-1.5 rounded-full text-lg font-black shadow-[3px_3px_0_#FF2E7E]">
+          <i class="fa-regular fa-clock"></i><span id="time-left" class="tabular-nums">90:00</span>
         </div>
 
-        <div class="flex items-center space-x-2 flex-wrap">
-          <span class="text-sm font-medium mr-2 hidden sm:inline">Thí sinh: <span id="display-username" class="underline font-bold"></span></span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-sm font-semibold mr-2 hidden sm:inline">Thí sinh: <span id="display-username" class="font-black text-sun"></span></span>
           <button id="btn-back-prev" onclick="goBackScreen()" disabled
-            class="bg-blue-700 hover:bg-blue-800 disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
-            <i class="fa-solid fa-rotate-left mr-1"></i>Quay lại trang trước
+            class="bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Quay lại
           </button>
           <button onclick="backToDashboard()"
-            class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+            class="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">
             <i class="fa-solid fa-house mr-1"></i>Giao diện chính
           </button>
           <button onclick="logout()"
-            class="bg-blue-700 hover:bg-blue-800 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+            class="bg-hot hover:bg-pink-600 px-3 py-1.5 rounded-full text-xs font-black transition cursor-pointer">
             <i class="fa-solid fa-power-off"></i> Thoát
           </button>
         </div>
       </div>
     </header>
 
-    <main class="container mx-auto px-4 py-6 max-w-6xl flex-grow">
+    <main class="container mx-auto px-4 py-6 sm:py-8 max-w-6xl flex-grow">
+
       <!-- GIAO DIỆN CHÍNH -->
-      <div id="exam-list-screen" class="space-y-6">
-        <!-- 4 Thẻ thống kê tổng quan -->
+      <div id="exam-list-screen" class="space-y-8">
+
+        <!-- Hero -->
+        <section class="pop bubble-bg text-white rounded-[2rem] border-4 border-ink shadow-[10px_10px_0_#FFC21A] p-6 sm:p-10 relative overflow-hidden">
+          <span class="inline-block bg-lime text-ink text-xs font-black px-3 py-1 rounded-full">Thi thử như thật</span>
+          <h2 class="font-display text-3xl sm:text-5xl font-black leading-[1.1] mt-4 max-w-3xl">Luyện đề Toán như thi thật</h2>
+          <p class="mt-4 text-white/85 max-w-xl font-medium">Mỗi đề gồm 22 câu, làm trong 90 phút. Chấm điểm ngay khi nộp bài và xem lại lời giải từng câu.</p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <span class="bg-white/15 rounded-full px-4 py-1.5 text-sm font-bold">Phần I · 12 câu</span>
+            <span class="bg-white/15 rounded-full px-4 py-1.5 text-sm font-bold">Phần II · 4 câu đúng/sai</span>
+            <span class="bg-white/15 rounded-full px-4 py-1.5 text-sm font-bold">Phần III · 6 câu trả lời ngắn</span>
+          </div>
+        </section>
+
+        <!-- 4 thẻ thống kê -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-3">
-            <div class="bg-blue-100 text-primary p-3 rounded-xl text-xl"><i class="fa-solid fa-check-to-slot"></i></div>
+          <div class="bg-sun border-2 border-ink shadow-[5px_5px_0_#120E33] rounded-2xl p-4 flex items-center gap-3">
+            <div class="bg-ink text-sun p-3 rounded-xl text-lg"><i class="fa-solid fa-check-to-slot"></i></div>
             <div>
-              <div class="text-gray-500 text-xs">Đã hoàn thành</div>
-              <div id="stat-completed" class="text-xl font-extrabold text-primary">0 / 51</div>
+              <div class="text-xs font-bold text-ink/75">Đã hoàn thành</div>
+              <div id="stat-completed" class="font-display text-lg font-black">0 / 1</div>
             </div>
           </div>
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-3">
-            <div class="bg-orange-100 text-orange-600 p-3 rounded-xl text-xl"><i class="fa-solid fa-chart-line"></i></div>
+          <div class="bg-hot text-white border-2 border-ink shadow-[5px_5px_0_#120E33] rounded-2xl p-4 flex items-center gap-3">
+            <div class="bg-white/20 p-3 rounded-xl text-lg"><i class="fa-solid fa-chart-line"></i></div>
             <div>
-              <div class="text-gray-500 text-xs">Điểm trung bình</div>
-              <div id="stat-avg-score" class="text-xl font-extrabold text-orange-600">0.00</div>
+              <div class="text-xs font-bold text-white/85">Điểm trung bình</div>
+              <div id="stat-avg-score" class="font-display text-lg font-black">0.00</div>
             </div>
           </div>
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-3">
-            <div class="bg-green-100 text-green-600 p-3 rounded-xl text-xl"><i class="fa-solid fa-trophy"></i></div>
+          <div class="bg-lime border-2 border-ink shadow-[5px_5px_0_#120E33] rounded-2xl p-4 flex items-center gap-3">
+            <div class="bg-ink text-lime p-3 rounded-xl text-lg"><i class="fa-solid fa-trophy"></i></div>
             <div>
-              <div class="text-gray-500 text-xs">Điểm cao nhất</div>
-              <div id="stat-max-score" class="text-xl font-extrabold text-green-600">0.00</div>
+              <div class="text-xs font-bold text-ink/75">Điểm cao nhất</div>
+              <div id="stat-max-score" class="font-display text-lg font-black">0.00</div>
             </div>
           </div>
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-3">
-            <div class="bg-purple-100 text-purple-600 p-3 rounded-xl text-xl"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <div class="bg-aqua border-2 border-ink shadow-[5px_5px_0_#120E33] rounded-2xl p-4 flex items-center gap-3">
+            <div class="bg-ink text-aqua p-3 rounded-xl text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
             <div>
-              <div class="text-gray-500 text-xs">Tổng lượt nộp bài</div>
-              <div id="stat-attempts" class="text-xl font-extrabold text-purple-600">0</div>
+              <div class="text-xs font-bold text-ink/75">Tổng lượt nộp bài</div>
+              <div id="stat-attempts" class="font-display text-lg font-black">0</div>
             </div>
           </div>
         </div>
 
-        <!-- Thống kê năng lực theo từng phần -->
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
-          <h2 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-chart-pie text-primary mr-2"></i>Thống Kê Tỷ Lệ Đúng Theo Phần (Các Đề Có Đáp Án Chuẩn)</h2>
+        <!-- Tỷ lệ đúng theo phần -->
+        <section class="bg-white border-2 border-ink shadow-[6px_6px_0_#120E33] rounded-3xl p-6 space-y-4">
+          <h2 class="font-display text-base sm:text-lg font-black"><i class="fa-solid fa-chart-pie text-primary mr-2"></i>Tỷ lệ đúng theo phần</h2>
           <div id="part-accuracy-bars" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-        </div>
+        </section>
 
-        <!-- Đề nổi bật + Lưới 50 đề -->
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
+        <!-- Đề thi -->
+        <section class="bg-white border-2 border-ink shadow-[6px_6px_0_#120E33] rounded-3xl p-6 space-y-5">
           <div class="flex justify-between items-center flex-wrap gap-2">
-            <h2 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-list-check text-primary mr-2"></i>Danh Sách Đề Thi (HN 1205)</h2>
-            <span class="text-xs bg-blue-50 text-primary font-semibold px-3 py-1 rounded-full border border-blue-100">Đề 1205 có đáp án chuẩn & 8 SVG</span>
+            <h2 class="font-display text-base sm:text-lg font-black"><i class="fa-solid fa-list-check text-hot mr-2"></i>Đề thi</h2>
+            <span class="text-xs bg-lime text-ink font-black px-3 py-1 rounded-full border-2 border-ink">Có đáp án chuẩn · lời giải từng câu</span>
           </div>
           <div id="featured-exam-card"></div>
-          <div id="grid-exams" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
-        </div>
+        </section>
 
-        <!-- Bảng thống kê tổng hợp tất cả các đề -->
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
-          <div class="flex justify-between items-center flex-wrap gap-2">
-            <h2 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-table text-primary mr-2"></i>Bảng Thống Kê Tổng Hợp Tất Cả 51 Đề</h2>
-            <div class="flex items-center space-x-2">
-              <button onclick="setTableFilter('all')" id="flt-all" class="px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white cursor-pointer">Tất cả</button>
-              <button onclick="setTableFilter('done')" id="flt-done" class="px-3 py-1 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer">Đã làm</button>
-              <button onclick="setTableFilter('todo')" id="flt-todo" class="px-3 py-1 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer">Chưa làm</button>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left border-collapse">
-              <thead class="bg-gray-50 text-gray-600 uppercase text-xs border-b">
-                <tr>
-                  <th class="px-3 py-2.5">Đề thi</th>
-                  <th class="px-3 py-2.5">Trạng thái</th>
-                  <th class="px-3 py-2.5 text-center">Đã trả lời</th>
-                  <th class="px-3 py-2.5 text-center">P1 (3đ)</th>
-                  <th class="px-3 py-2.5 text-center">P2 (4đ)</th>
-                  <th class="px-3 py-2.5 text-center">P3 (3đ)</th>
-                  <th class="px-3 py-2.5 text-center">Tổng điểm</th>
-                  <th class="px-3 py-2.5 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="all-exams-table-body" class="divide-y divide-gray-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Lịch sử nộp bài -->
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-3">
+        <!-- Lịch sử -->
+        <section class="bg-white border-2 border-ink shadow-[6px_6px_0_#120E33] rounded-3xl p-6 space-y-3">
           <div class="flex justify-between items-center">
-            <h2 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-history text-primary mr-2"></i>Lịch Sử Nộp Bài Gần Nhất</h2>
-            <button onclick="clearAllHistory()" class="text-xs text-red-500 hover:underline font-semibold cursor-pointer">Xóa lịch sử</button>
+            <h2 class="font-display text-base sm:text-lg font-black"><i class="fa-solid fa-history text-primary mr-2"></i>Lịch sử nộp bài gần nhất</h2>
+            <button onclick="clearAllHistory()" class="text-xs text-hot hover:underline font-black cursor-pointer">Xóa lịch sử</button>
           </div>
-          <div id="history-container" class="text-sm text-gray-500">Chưa có lượt nộp bài nào.</div>
-        </div>
+          <div id="history-container" class="text-sm text-ink/70 font-medium">Chưa có lượt nộp bài nào.</div>
+        </section>
       </div>
 
       <!-- PHÒNG THI -->
       <div id="exam-room-screen" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="lg:col-span-3 space-y-6">
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center flex-wrap gap-2">
+          <div class="bubble-bg text-white rounded-3xl border-2 border-ink shadow-[6px_6px_0_#120E33] p-5 flex justify-between items-center flex-wrap gap-3">
             <div>
-              <h3 id="current-exam-title" class="font-bold text-lg text-primary">Đề Thi</h3>
-              <p id="current-exam-sub" class="text-xs text-gray-500"></p>
+              <h3 id="current-exam-title" class="font-display font-black text-lg sm:text-xl">Đề Thi</h3>
+              <p id="current-exam-sub" class="text-xs text-white/80 font-medium"></p>
             </div>
-            <button onclick="confirmSubmit()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-bold transition shadow cursor-pointer">
+            <button onclick="confirmSubmit()" class="bg-sun text-ink px-5 py-2.5 rounded-full font-black shadow-[4px_4px_0_#120E33] hover:translate-y-0.5 transition cursor-pointer">
               <i class="fa-solid fa-paper-plane mr-2"></i>Nộp Bài
             </button>
           </div>
           <div id="questions-container" class="space-y-6"></div>
         </div>
 
-        <div class="lg:col-span-1 space-y-4">
-          <!-- Bảng thống kê tiến độ real-time -->
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 space-y-3 sticky top-20">
-            <h4 class="font-bold text-gray-700 border-b pb-2 flex items-center justify-between">
-              <span><i class="fa-solid fa-chart-simple text-primary mr-1"></i>Tiến độ làm bài</span>
-              <span id="rt-percent" class="text-xs font-extrabold text-primary">0%</span>
+        <div class="lg:col-span-1">
+          <!-- Tiến độ real-time + phiếu trả lời -->
+          <div class="sticky top-24 bg-white rounded-3xl border-2 border-ink shadow-[6px_6px_0_#FFC21A] p-5 space-y-4">
+            <h4 class="font-display text-sm font-black flex items-center justify-between">
+              <span>Tiến độ</span>
+              <span id="rt-percent" class="text-primary">0%</span>
             </h4>
-            <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
-              <div id="rt-progress-bar" class="bg-primary h-2.5 rounded-full transition-all" style="width: 0%"></div>
+            <div class="w-full bg-ink/10 rounded-full h-3 border-2 border-ink overflow-hidden">
+              <div id="rt-progress-bar" class="bg-lime h-full rounded-full transition-all" style="width: 0%"></div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-blue-50 rounded-lg p-2">
-                <div class="text-gray-500">Phần I</div>
-                <div id="rt-p1" class="font-extrabold text-primary">0/12</div>
+              <div class="bg-primary text-white rounded-2xl p-2">
+                <div class="font-bold opacity-85">Phần I</div>
+                <div id="rt-p1" class="font-display font-black">0/12</div>
               </div>
-              <div class="bg-indigo-50 rounded-lg p-2">
-                <div class="text-gray-500">Phần II</div>
-                <div id="rt-p2" class="font-extrabold text-indigo-600">0/4</div>
+              <div class="bg-hot text-white rounded-2xl p-2">
+                <div class="font-bold opacity-85">Phần II</div>
+                <div id="rt-p2" class="font-display font-black">0/4</div>
               </div>
-              <div class="bg-amber-50 rounded-lg p-2">
-                <div class="text-gray-500">Phần III</div>
-                <div id="rt-p3" class="font-extrabold text-amber-600">0/6</div>
+              <div class="bg-sun text-ink rounded-2xl p-2">
+                <div class="font-bold opacity-85">Phần III</div>
+                <div id="rt-p3" class="font-display font-black">0/6</div>
               </div>
             </div>
 
-            <h4 class="font-bold text-gray-700 border-t border-b py-2 text-sm">Bảng Câu Hỏi</h4>
+            <h4 class="font-display text-sm font-black border-t-2 border-ink pt-4">Phiếu trả lời</h4>
             <div id="question-nav-grid" class="grid grid-cols-5 gap-2 max-h-[42vh] overflow-y-auto p-1"></div>
-            <button onclick="confirmSubmit()" class="w-full bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-lg font-bold transition shadow cursor-pointer">
+            <button onclick="confirmSubmit()" class="w-full bg-ink hover:bg-primary text-lime py-3 rounded-2xl font-black shadow-[4px_4px_0_#FF2E7E] transition cursor-pointer">
               Nộp Bài & Chấm Điểm
             </button>
           </div>
@@ -229,51 +253,52 @@ tailwind.config = {
 
       <!-- MÀN HÌNH KẾT QUẢ -->
       <div id="result-screen" class="hidden space-y-6">
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center space-y-4">
-          <h2 id="res-title" class="text-2xl font-bold text-gray-800">Kết Quả Bài Làm</h2>
-          <p id="res-note" class="text-sm text-gray-500"></p>
+        <div class="pop bg-white rounded-[2rem] border-2 border-ink shadow-[10px_10px_0_#B8F53B] p-6 sm:p-8 text-center space-y-5">
+          <h2 id="res-title" class="font-display text-2xl sm:text-3xl font-black">Kết Quả Bài Làm</h2>
+          <p id="res-note" class="text-sm text-ink/70 font-medium"></p>
           <div class="grid grid-cols-2 md:grid-cols-5 gap-3 max-w-3xl mx-auto">
-            <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
-              <div class="text-xs text-gray-500">Đã trả lời</div>
-              <div id="res-answered" class="text-xl font-extrabold text-primary">0/22</div>
+            <div class="bg-paper border-2 border-ink rounded-2xl p-3">
+              <div class="text-xs font-bold text-ink/70">Đã trả lời</div>
+              <div id="res-answered" class="font-display text-xl font-black">0/22</div>
             </div>
-            <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100">
-              <div class="text-xs text-gray-500">Phần I (3đ)</div>
-              <div id="res-p1" class="text-xl font-extrabold text-indigo-600">--</div>
+            <div class="bg-primary text-white border-2 border-ink rounded-2xl p-3">
+              <div class="text-xs font-bold opacity-85">Phần I (3đ)</div>
+              <div id="res-p1" class="font-display text-xl font-black">--</div>
             </div>
-            <div class="bg-cyan-50 p-3 rounded-xl border border-cyan-100">
-              <div class="text-xs text-gray-500">Phần II (4đ)</div>
-              <div id="res-p2" class="text-xl font-extrabold text-cyan-600">--</div>
+            <div class="bg-hot text-white border-2 border-ink rounded-2xl p-3">
+              <div class="text-xs font-bold opacity-85">Phần II (4đ)</div>
+              <div id="res-p2" class="font-display text-xl font-black">--</div>
             </div>
-            <div class="bg-amber-50 p-3 rounded-xl border border-amber-100">
-              <div class="text-xs text-gray-500">Phần III (3đ)</div>
-              <div id="res-p3" class="text-xl font-extrabold text-amber-600">--</div>
+            <div class="bg-sun border-2 border-ink rounded-2xl p-3">
+              <div class="text-xs font-bold text-ink/75">Phần III (3đ)</div>
+              <div id="res-p3" class="font-display text-xl font-black">--</div>
             </div>
-            <div class="bg-green-50 p-3 rounded-xl border border-green-200 col-span-2 md:col-span-1">
-              <div class="text-xs text-gray-600">Tổng điểm</div>
-              <div id="res-total" class="text-2xl font-extrabold text-green-600">--</div>
+            <div class="bg-ink text-lime border-2 border-ink rounded-2xl p-3 col-span-2 md:col-span-1">
+              <div class="text-xs font-bold opacity-85">Tổng điểm</div>
+              <div id="res-total" class="font-display text-2xl font-black">--</div>
             </div>
           </div>
-          <div class="flex justify-center gap-3 pt-2">
-            <button onclick="goBackScreen()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-5 py-2.5 rounded-lg font-bold transition cursor-pointer">
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="goBackScreen()" class="bg-white border-2 border-ink hover:bg-sun px-5 py-2.5 rounded-full font-black transition cursor-pointer">
               <i class="fa-solid fa-rotate-left mr-2"></i>Quay lại
             </button>
-            <button onclick="backToDashboard()" class="bg-primary hover:bg-secondary text-white px-6 py-2.5 rounded-lg font-bold transition cursor-pointer">
+            <button onclick="backToDashboard()" class="bg-primary hover:bg-secondary text-white px-6 py-2.5 rounded-full font-black shadow-[4px_4px_0_#120E33] transition cursor-pointer">
               <i class="fa-solid fa-house mr-2"></i>Danh sách đề
             </button>
           </div>
         </div>
 
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
-          <h3 class="text-lg font-bold text-gray-800 border-b pb-2"><i class="fa-solid fa-book-open text-blue-500 mr-2"></i>Xem Lại Đề & Đáp Án</h3>
+        <section class="bg-white border-2 border-ink shadow-[6px_6px_0_#120E33] rounded-3xl p-6 space-y-4">
+          <h3 class="font-display text-base font-black border-b-2 border-ink pb-3"><i class="fa-solid fa-book-open text-hot mr-2"></i>Xem lại đề &amp; đáp án</h3>
           <div id="detailed-solutions" class="space-y-4"></div>
-        </div>
+        </section>
       </div>
 
     </main>
   </div>
 
 <script src="data.js"></script>
+<script src="exam2008.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

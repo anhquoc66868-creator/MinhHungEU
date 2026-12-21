@@ -1,6 +1,7 @@
 // ===== LOGIC ỨNG DỤNG =====
 const STORAGE_KEY = 'toan_moon_exam_history_v2';
-let tableFilter = 'all';
+const EXAM_NAME_1205 = 'Đề cuối học kì 1 Sở Hà Nội (Mã đề 1205)';
+function examTitle(id, fallback) { return id === 1205 ? EXAM_NAME_1205 : fallback; }
 let currentUser = null;
 let currentExamId = null;
 let currentQuestions = [];
@@ -81,15 +82,29 @@ function logout() {
   document.getElementById('auth-screen').classList.remove('hidden');
 }
 
-function setTableFilter(flt) {
-  tableFilter = flt;
-  ['all', 'done', 'todo'].forEach(k => {
-    const el = document.getElementById('flt-' + k);
-    el.className = k === flt
-      ? 'px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white cursor-pointer'
-      : 'px-3 py-1 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer';
-  });
-  refreshDashboard();
+function examCardHTML(id, last, index, total) {
+  const meta = EXAM_META[id] || { title: `Đề #${id}` };
+  const qs = EXTRACTED_EXAMS[id] || [];
+  const items = qs.reduce((n, q) => n + (q.type === 'tf' ? q.subQuestions.length : 1), 0);
+  const figs = qs.filter(q => q.svg).length;
+  const skin = index % 2 === 0
+    ? 'bubble-bg shadow-[8px_8px_0_#FF2E7E] hover:shadow-[10px_10px_0_#FF2E7E]'
+    : 'bubble-hot shadow-[8px_8px_0_#3D2BFF] hover:shadow-[10px_10px_0_#3D2BFF]';
+  const badge = (total > 1 && index === total - 1) ? '<span class="bg-lime text-ink text-[11px] font-black px-2.5 py-1 rounded-full">Mới thêm</span>' : '<span class="bg-sun text-ink text-[11px] font-black px-2.5 py-1 rounded-full">Mới &amp; đầy đủ</span>';
+  const right = last && last.totalScore !== null
+    ? `<div class="font-display text-2xl font-black text-lime">${last.totalScore.toFixed(2)} đ</div><div class="text-[11px] text-white/80">Đã nộp bài</div>`
+    : `<span class="inline-block bg-sun text-ink px-5 py-2.5 rounded-full text-sm font-black shadow-[4px_4px_0_#120E33]">Vào thi ngay →</span>`;
+  return `
+    <div onclick="startExam(${id})" class="${skin} text-white p-5 sm:p-6 rounded-3xl border-2 border-ink hover:-translate-y-0.5 transition-all cursor-pointer flex justify-between items-center flex-wrap gap-4">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          ${badge}
+          <h3 class="font-display font-black text-lg sm:text-xl leading-tight">${examTitle(id, meta.title)}</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-white/85 mt-2 font-medium">${qs.length} câu (${items} ý) • ${figs} hình/bảng • Đáp án chuẩn &amp; chấm điểm tự động</p>
+      </div>
+      <div class="text-right shrink-0">${right}</div>
+    </div>`;
 }
 
 function refreshDashboard() {
@@ -102,7 +117,8 @@ function refreshDashboard() {
   const avg = graded.length ? (graded.reduce((s, h) => s + h.totalScore, 0) / graded.length).toFixed(2) : '0.00';
   const max = graded.length ? Math.max(...graded.map(h => h.totalScore)).toFixed(2) : '0.00';
 
-  document.getElementById('stat-completed').textContent = `${completedIds.length} / 51`;
+  const examIds = Object.keys(EXAM_META).map(Number);
+  document.getElementById('stat-completed').textContent = `${examIds.filter(id => latestByExam[id]).length} / ${examIds.length}`;
   document.getElementById('stat-avg-score').textContent = avg;
   document.getElementById('stat-max-score').textContent = max;
   document.getElementById('stat-attempts').textContent = history.length;
@@ -115,57 +131,20 @@ function refreshDashboard() {
     p3Sum += h.p3Score || 0; p3Max += 3;
   });
   const bars = [
-    { label: 'Phần I – Trắc nghiệm (3đ)', pct: p1Max ? Math.round(p1Sum * 100 / p1Max) : 0, color: 'bg-blue-600' },
-    { label: 'Phần II – Đúng / Sai (4đ)', pct: p2Max ? Math.round(p2Sum * 100 / p2Max) : 0, color: 'bg-indigo-600' },
-    { label: 'Phần III – Trả lời ngắn (3đ)', pct: p3Max ? Math.round(p3Sum * 100 / p3Max) : 0, color: 'bg-amber-500' }
+    { label: 'Phần I – Trắc nghiệm (3đ)', pct: p1Max ? Math.round(p1Sum * 100 / p1Max) : 0, color: 'bg-primary' },
+    { label: 'Phần II – Đúng / Sai (4đ)', pct: p2Max ? Math.round(p2Sum * 100 / p2Max) : 0, color: 'bg-hot' },
+    { label: 'Phần III – Trả lời ngắn (3đ)', pct: p3Max ? Math.round(p3Sum * 100 / p3Max) : 0, color: 'bg-sun' }
   ];
   document.getElementById('part-accuracy-bars').innerHTML = bars.map(b => `
-    <div class="p-3 bg-gray-50 rounded-xl border border-gray-100 space-y-1.5">
+    <div class="p-4 bg-paper border-2 border-ink rounded-2xl space-y-2 shadow-[4px_4px_0_#120E33]">
       <div class="flex justify-between text-xs font-semibold text-gray-700"><span>${b.label}</span><span>${b.pct}%</span></div>
-      <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden"><div class="${b.color} h-2.5 rounded-full" style="width:${b.pct}%"></div></div>
+      <div class="w-full bg-ink/10 rounded-full h-3 border-2 border-ink overflow-hidden"><div class="${b.color} h-full rounded-full" style="width:${b.pct}%"></div></div>
     </div>
   `).join('');
 
-  // Đề nổi bật HN 1205
-  const h1205 = latestByExam[1205];
-  document.getElementById('featured-exam-card').innerHTML = `
-    <div onclick="startExam(1205)" class="p-4 rounded-xl border-2 border-primary bg-blue-50/60 hover:bg-blue-50 transition cursor-pointer flex justify-between items-center flex-wrap gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="bg-primary text-white text-[11px] font-bold px-2 py-0.5 rounded">MỚI & ĐẦY ĐỦ</span>
-          <h3 class="font-extrabold text-primary">Sở GD&ĐT Hà Nội - HK1 2026-2027 (Mã đề 1205)</h3>
-        </div>
-        <p class="text-xs text-gray-600 mt-1">22 câu (34 ý) • 8 hình vẽ SVG • Đáp án chuẩn & chấm điểm tự động</p>
-      </div>
-      <div class="text-right">
-        ${h1205 ? `<div class="text-sm font-extrabold text-green-600">${h1205.totalScore.toFixed(2)} đ</div><div class="text-[11px] text-gray-500">Đã nộp bài</div>` : `<span class="bg-primary text-white px-4 py-2 rounded-lg text-xs font-bold">Vào thi ngay</span>`}
-      </div>
-    </div>
-  `;
-
-  document.getElementById('grid-exams').innerHTML = '';
-
-  // Bảng thống kê 51 đề
-  const allIds = [1205];
-  let rows = '';
-  allIds.forEach(id => {
-    const rec = latestByExam[id];
-    if (tableFilter === 'done' && !rec) return;
-    if (tableFilter === 'todo' && rec) return;
-    const label = 'Sở HN - Mã 1205';
-    rows += `
-      <tr class="hover:bg-gray-50">
-        <td class="px-3 py-2 font-semibold text-gray-800">${label}</td>
-        <td class="px-3 py-2">${rec ? '<span class="px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs font-bold">Đã nộp</span>' : '<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-500 text-xs">Chưa làm</span>'}</td>
-        <td class="px-3 py-2 text-center">${rec ? `${rec.answered}/${rec.total}` : '--'}</td>
-        <td class="px-3 py-2 text-center">${rec && rec.p1Score !== null ? rec.p1Score.toFixed(2) : '--'}</td>
-        <td class="px-3 py-2 text-center">${rec && rec.p2Score !== null ? rec.p2Score.toFixed(2) : '--'}</td>
-        <td class="px-3 py-2 text-center">${rec && rec.p3Score !== null ? rec.p3Score.toFixed(2) : '--'}</td>
-        <td class="px-3 py-2 text-center font-bold text-primary">${rec && rec.totalScore !== null ? rec.totalScore.toFixed(2) : '--'}</td>
-        <td class="px-3 py-2 text-right"><button onclick="startExam(${id})" class="text-xs font-bold text-primary hover:underline cursor-pointer">${rec ? 'Làm lại' : 'Vào thi'}</button></td>
-      </tr>`;
-  });
-  document.getElementById('all-exams-table-body').innerHTML = rows || `<tr><td colspan="8" class="text-center py-4 text-gray-400">Không có đề nào phù hợp bộ lọc.</td></tr>`;
+  // Danh sách đề thi: mỗi đề trong EXAM_META là một thẻ
+  document.getElementById('featured-exam-card').innerHTML =
+    `<div class="space-y-5">${examIds.map((id, i) => examCardHTML(id, latestByExam[id], i, examIds.length)).join('')}</div>`;
 
   // Lịch sử nộp bài
   if (!history.length) {
@@ -186,7 +165,7 @@ function startExam(examId) {
   const meta = EXAM_META[examId] || { title: `Đề #${examId}`, hasKey: false };
   currentQuestions = EXTRACTED_EXAMS[examId] || [];
 
-  document.getElementById('current-exam-title').textContent = meta.title;
+  document.getElementById('current-exam-title').textContent = examTitle(examId, meta.title);
   document.getElementById('current-exam-sub').textContent = currentQuestions.length
     ? `${currentQuestions.length} câu hỏi • Thời gian: 90 phút`
     : 'Nội dung toàn văn của đề này chưa có trong bản trích xuất PDF.';
@@ -202,7 +181,7 @@ function renderQuestions() {
   const navGrid = document.getElementById('question-nav-grid');
 
   if (!currentQuestions.length) {
-    container.innerHTML = `<div class="bg-white p-8 rounded-xl border text-center text-gray-500">Đề này hiện chưa có dữ liệu câu hỏi trong bản trích xuất PDF. Vui lòng chọn <strong>Mã đề 1205</strong> để thi thử đầy đủ.</div>`;
+    container.innerHTML = `<div class="bg-white p-8 rounded-xl border text-center text-gray-500">Đề này hiện chưa có dữ liệu câu hỏi trong bản trích xuất PDF. Vui lòng chọn đề khác để thi thử đầy đủ.</div>`;
     navGrid.innerHTML = '';
     return;
   }
@@ -215,11 +194,12 @@ function renderQuestions() {
     2: 'PHẦN II. Câu trắc nghiệm đúng sai (4 câu – 4,0 điểm)',
     3: 'PHẦN III. Câu trắc nghiệm trả lời ngắn (6 câu – 3,0 điểm)'
   };
+  const partBanner = { 1: 'bg-primary text-white', 2: 'bg-hot text-white', 3: 'bg-sun text-ink' };
 
   currentQuestions.forEach((q, idx) => {
     if (q.part !== lastPart) {
       lastPart = q.part;
-      html += `<div class="bg-blue-50 border-l-4 border-primary px-4 py-2.5 rounded-r-xl font-bold text-primary text-sm">${partTitles[q.part]}</div>`;
+      html += `<div class="${partBanner[q.part]} px-4 py-3 rounded-2xl font-display font-black text-sm sm:text-base">${partTitles[q.part]}</div>`;
     }
     const diagram = q.svg ? `<div class="my-3 flex justify-center bg-white p-3 rounded-xl border border-slate-200 overflow-x-auto">${q.svg}</div>` : '';
     let inputHtml = '';
@@ -227,14 +207,14 @@ function renderQuestions() {
     if (q.type === 'mcq') {
       inputHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">` + q.options.map((opt, oi) => {
         const letter = ['A','B','C','D'][oi];
-        return `<label class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer hover:bg-blue-50 transition">
+        return `<label class="flex items-center gap-2 p-3 rounded-2xl border-2 border-ink/25 cursor-pointer hover:bg-sun/40 has-[:checked]:bg-lime has-[:checked]:border-ink transition">
           <input type="radio" name="q_${q.id}" value="${letter}" onchange="setAns(${q.id}, '${letter}')" class="accent-primary">
           <span class="text-sm">${opt}</span>
         </label>`;
       }).join('') + `</div>`;
     } else if (q.type === 'tf') {
       inputHtml = `<div class="space-y-2 mt-3">` + q.subQuestions.map(sq => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-gray-50 border">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-paper border-2 border-ink/15">
           <div class="text-sm"><strong>${sq.subId})</strong> ${sq.text}</div>
           <div class="flex gap-3 shrink-0 text-xs font-bold">
             <label class="cursor-pointer"><input type="radio" name="q_${q.id}_${sq.subId}" value="true" onchange="setTfAns(${q.id}, '${sq.subId}', true)" class="accent-green-600 mr-1">Đúng</label>
@@ -242,12 +222,12 @@ function renderQuestions() {
           </div>
         </div>`).join('') + `</div>`;
     } else {
-      inputHtml = `<div class="mt-3"><input type="text" placeholder="Nhập đáp án số..." oninput="setAns(${q.id}, this.value.trim())" class="w-full sm:w-64 border px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none text-sm"></div>`;
+      inputHtml = `<div class="mt-3"><input type="text" placeholder="Nhập đáp án số..." oninput="setAns(${q.id}, this.value.trim())" class="w-full sm:w-64 border-2 border-ink bg-white px-4 py-2.5 rounded-2xl focus:ring-4 focus:ring-sun focus:outline-none text-sm font-semibold"></div>`;
     }
 
-    html += `<div id="qcard-${q.id}" class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+    html += `<div id="qcard-${q.id}" class="bg-white p-5 sm:p-6 rounded-3xl border-2 border-ink shadow-[6px_6px_0_#120E33]">
       <div class="flex items-start gap-2">
-        <span class="bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">Câu ${idx + 1}</span>
+        <span class="bg-ink text-lime text-xs font-black px-3 py-1 rounded-full shrink-0">Câu ${idx + 1}</span>
         <div class="text-sm leading-relaxed flex-1">${q.text}</div>
       </div>
       ${diagram}
@@ -255,7 +235,7 @@ function renderQuestions() {
     </div>`;
 
     navHtml += `<button id="nav-btn-${q.id}" onclick="document.getElementById('qcard-${q.id}').scrollIntoView({behavior:'smooth', block:'center'})"
-      class="h-9 rounded-lg border text-xs font-bold bg-gray-50 text-gray-600 hover:border-primary cursor-pointer">${idx + 1}</button>`;
+      class="h-9 w-9 mx-auto rounded-full border-2 border-ink text-xs font-black bg-white text-ink hover:bg-sun cursor-pointer">${idx + 1}</button>`;
   });
 
   container.innerHTML = html;
@@ -298,8 +278,8 @@ function updateRealtimeStats() {
     const btn = document.getElementById(`nav-btn-${q.id}`);
     if (!btn) return;
     btn.className = isQuestionAnswered(q)
-      ? 'h-9 rounded-lg border text-xs font-bold bg-primary text-white border-primary cursor-pointer'
-      : 'h-9 rounded-lg border text-xs font-bold bg-gray-50 text-gray-600 hover:border-primary cursor-pointer';
+      ? 'h-9 w-9 mx-auto rounded-full border-2 border-ink text-xs font-black bg-ink text-lime cursor-pointer'
+      : 'h-9 w-9 mx-auto rounded-full border-2 border-ink text-xs font-black bg-white text-ink hover:bg-sun cursor-pointer';
   });
 }
 
@@ -500,7 +480,7 @@ function finalizeSubmit() {
   const history = getHistory();
   history.push({
     examId: currentExamId,
-    title: meta.title,
+    title: examTitle(currentExamId, meta.title),
     time: new Date().toLocaleString('vi-VN'),
     answered,
     total: currentQuestions.length,
@@ -508,7 +488,7 @@ function finalizeSubmit() {
   });
   saveHistory(history);
 
-  document.getElementById('res-title').textContent = `Kết Quả: ${meta.title}`;
+  document.getElementById('res-title').textContent = `Kết Quả: ${examTitle(currentExamId, meta.title)}`;
   document.getElementById('res-note').textContent = meta.hasKey
     ? 'Đã chấm điểm tự động theo thang điểm chuẩn Bộ GD&ĐT (P1: 0,25đ/câu • P2: 0,1/0,25/0,5/1,0 • P3: 0,5đ/câu).'
     : 'Đề này chưa có đáp án chuẩn để chấm tự động.';
