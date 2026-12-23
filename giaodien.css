@@ -1,0 +1,59 @@
+/* Giao diện bổ sung cho MinhHungED: không đổi nội dung, không đổi chức năng */
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap");
+
+body, input, button, select, textarea {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif !important;
+}
+
+body {
+  background-color: #eef4f1 !important;
+  line-height: 1.55;
+}
+
+h1, h2 {
+  font-weight: 800 !important;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* Nhân vật bút chì phía trên tiêu đề */
+h1::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 84px;
+  margin: 0 auto 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 112'%3E%3Cpath d='M12 8q0-6 6-6h28q6 0 6 6v10H12z' fill='%23f08a8a'/%3E%3Cpath d='M12 18h40v60H12z' fill='%23ffc233'/%3E%3Cpath d='M12 78h40L32 108z' fill='%23f2d3a6'/%3E%3Cpath d='M26 99h12l-6 11z' fill='%23132a24'/%3E%3Ccircle cx='24' cy='42' r='8' fill='%23fff'/%3E%3Ccircle cx='40' cy='42' r='8' fill='%23fff'/%3E%3Ccircle cx='24' cy='44' r='4' fill='%23132a24'/%3E%3Ccircle cx='40' cy='44' r='4' fill='%23132a24'/%3E%3Cpath d='M25 58q7 7 14 0' fill='none' stroke='%23132a24' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+input, select, textarea {
+  border: 2px solid #cbdbd5 !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+}
+
+button {
+  border-radius: 12px !important;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(19, 42, 36, .16);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: 3px solid #e0a100 !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  button:hover { transform: none; }
+}
